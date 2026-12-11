@@ -1,0 +1,17 @@
+name: Build Novaria OS ISO
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo apt update && sudo apt install -y live-build live-boot live-config dpkg-dev fakeroot
+          cd novaria-branding && ./packaging/create-debs.sh
+          cd ../novaria-livebuild && sudo ./build.sh
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: novaria-os-iso
+          path: novaria-iso-output/*.iso
